@@ -1,7 +1,15 @@
 <?php
 // Front controller: semua request masuk ke sini.
+// Hardening sesi & error (audit keamanan Fase 2) — harus sebelum session_start().
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 session_start();
 header('Connection: close'); // aman untuk server bawaan PHP (single-thread) maupun Apache/nginx
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
 $GLOBALS['APP_CFG'] = require __DIR__ . '/../core/config.php';
 require __DIR__ . '/../core/helpers.php';
 require __DIR__ . '/../core/db.php';
@@ -24,7 +32,7 @@ if ($r === 'login') {
             session_regenerate_id(true);
             $_SESSION['uid'] = (int)$row['id']; $_SESSION['name'] = $row['name']; $_SESSION['role'] = $row['role'];
             $_SESSION['role_label'] = $cfg['app']['roles'][$row['role']] ?? $row['role'];
-            unset($_SESSION['csrf']);
+            $_SESSION['csrf'] = bin2hex(random_bytes(24)); // token baru pasca-login (anti session fixation CSRF)
             redirect('?r=dashboard');
         }
         $err = 'Username atau kata sandi salah.';

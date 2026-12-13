@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "test": "login admin untuk tes keamanan",
+      "pass": true,
+      "detail": "http://127.0.0.1:8792/index.php?r=dashboard"
+    },
+    {
+      "test": "POST tanpa token CSRF ditolak (419)",
+      "pass": true,
+      "detail": "status=419"
+    },
+    {
+      "test": "payload XSS tampil ter-escape di daftar",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "payload XSS mentah TIDAK tampil",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "record uji XSS dibersihkan",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "probe SQLi tidak error (200)",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "test": "pencarian kata tak dikenal kosong wajar",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

@@ -8,7 +8,9 @@ function csrf_token() {
 function csrf_field() { return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">'; }
 function verify_csrf() {
     $t = $_POST['csrf'] ?? '';
-    if (!hash_equals($_SESSION['csrf'] ?? '', $t)) { http_response_code(419); die('Token CSRF tidak valid. Muat ulang halaman lalu coba lagi.'); }
+    $expected = $_SESSION['csrf'] ?? '';
+    // token kosong TIDAK PERNAH valid (menutup bypass saat token sesi belum dibuat)
+    if ($expected === '' || $t === '' || !hash_equals($expected, $t)) { http_response_code(419); die('Token CSRF tidak valid. Muat ulang halaman lalu coba lagi.'); }
 }
 function flash_set($type, $msg) { $_SESSION['flash'] = ['type' => $type, 'msg' => $msg]; }
 function flash_pull() { $f = $_SESSION['flash'] ?? null; unset($_SESSION['flash']); return $f; }
