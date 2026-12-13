@@ -27,15 +27,28 @@ if ($r === 'login') {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         verify_csrf();
         $u = trim($_POST['username'] ?? ''); $pw = (string)($_POST['password'] ?? '');
-        $row = q_one('SELECT * FROM users WHERE username = ?', [$u]);
-        if ($row && password_verify($pw, $row['password_hash'])) {
-            session_regenerate_id(true);
-            $_SESSION['uid'] = (int)$row['id']; $_SESSION['name'] = $row['name']; $_SESSION['role'] = $row['role'];
-            $_SESSION['role_label'] = $cfg['app']['roles'][$row['role']] ?? $row['role'];
-            $_SESSION['csrf'] = bin2hex(random_bytes(24)); // token baru pasca-login (anti session fixation CSRF)
-            redirect('?r=dashboard');
+        // rate-limit login: kunci username 10 menit setelah 10x gagal (Fase 2 hardening)
+        $att = $u !== '' ? q_one('SELECT * FROM login_attempts WHERE username = ?', [$u]) : null;
+        if ($att && !empty($att['locked_until']) && strtotime($att['locked_until']) > time()) {
+            $err = 'Akun terkunci sementara karena terlalu banyak percobaan gagal masuk. Coba lagi setelah 10 menit.';
+        } else {
+            $row = q_one('SELECT * FROM users WHERE username = ?', [$u]);
+            if ($row && password_verify($pw, $row['password_hash'])) {
+                db()->prepare('DELETE FROM login_attempts WHERE username = ?')->execute([$u]);
+                session_regenerate_id(true);
+                $_SESSION['uid'] = (int)$row['id']; $_SESSION['name'] = $row['name']; $_SESSION['role'] = $row['role'];
+                $_SESSION['role_label'] = $cfg['app']['roles'][$row['role']] ?? $row['role'];
+                $_SESSION['csrf'] = bin2hex(random_bytes(24)); // token baru pasca-login (anti session fixation CSRF)
+                redirect('?r=dashboard');
+            }
+            if ($u !== '') {
+                $n = (int)($att['attempts'] ?? 0) + 1;
+                $lock = $n >= 10 ? date('Y-m-d H:i:s', time() + 600) : null;
+                db()->prepare('INSERT INTO login_attempts (username, attempts, locked_until) VALUES (?,?,?) ON CONFLICT(username) DO UPDATE SET attempts = excluded.attempts, locked_until = excluded.locked_until')
+                    ->execute([$u, $n, $lock]);
+            }
+            $err = 'Username atau kata sandi salah.';
         }
-        $err = 'Username atau kata sandi salah.';
     }
     echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk — ' . e($cfg['app']['name']) . '</title><link rel="stylesheet" href="assets/style.css"></head><body class="login-body">';
     echo '<div class="login-wrap"><div class="login-card"><div class="brand-mark besar">' . e(mb_substr($cfg['app']['name'], 0, 1)) . '</div><h1>' . e($cfg['app']['name']) . '</h1><p class="muted">' . e($cfg['app']['tagline']) . '</p>';

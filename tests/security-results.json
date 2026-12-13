@@ -35,6 +35,11 @@
       "test": "pencarian kata tak dikenal kosong wajar",
       "pass": true,
       "detail": ""
+    },
+    {
+      "test": "login terkunci setelah 10x gagal (rate-limit)",
+      "pass": true,
+      "detail": ""
     }
   ]
 }
