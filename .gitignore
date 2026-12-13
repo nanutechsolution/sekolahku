@@ -1,0 +1,7 @@
+# database lokal & rahasia — jangan pernah commit
+database/*.sqlite
+.env
+*.log
+.DS_Store
+node_modules/
+tests/results.json

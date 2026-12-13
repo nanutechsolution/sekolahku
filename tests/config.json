@@ -1,0 +1,15 @@
+{
+  "app_name": "SekolahKu",
+  "entity": {
+    "key": "siswa",
+    "text_field": "nama",
+    "create_fields": {
+      "nis": "9001",
+      "nama": "Siswa Uji",
+      "kelas_id": "1",
+      "orangtua": "Ortu Uji",
+      "telepon_ortu": "081200000000",
+      "status": "Aktif"
+    }
+  }
+}

@@ -1,0 +1,483 @@
+{
+  "about": {
+    "description": "SekolahKu adalah aplikasi administrasi akademik untuk sekolah: mengelola data kelas, guru, siswa, nilai per mata pelajaran, dan presensi harian siswa dalam satu aplikasi web berbahasa Indonesia.",
+    "background": "Guru dan tata usaha sekolah sering mencatat nilai dan presensi di buku atau berkas spreadsheet terpisah sehingga rekap per siswa sulit dibuat cepat. SekolahKu menyatukan data tersebut: nilai otomatis ter-rekap menjadi rata-rata dan predikat, presensi harian diinput massal per kelas, dan laporan siap dicetak untuk wali kelas maupun orang tua.",
+    "target": "Sekolah dasar hingga menengah: kepala sekolah, guru kelas/mapel, wali kelas, dan staf tata usaha.",
+    "features": [
+      "Master data kelas, guru, dan siswa (NIS, kelas, wali kelas, kontak orang tua).",
+      "Pencatatan nilai per siswa dan mata pelajaran dengan rekap rata-rata dan predikat A–D otomatis pada laporan.",
+      "Input presensi massal per tanggal: seluruh siswa aktif ditandai Hadir/Izin/Sakit/Alpa dalam satu layar, dapat diubah kembali di tanggal yang sama.",
+      "Dashboard sekolah: total siswa dan guru aktif, kehadiran hari ini, dan rata-rata nilai keseluruhan.",
+      "Laporan akademik yang dapat dicetak: rekap nilai per siswa plus ringkasan presensi bulan berjalan.",
+      "Pencarian pada setiap modul dan validasi wajib-isi di server."
+    ],
+    "workflows": [
+      [
+        "Menginput presensi kelas",
+        "Buka menu Input Presensi, pilih tanggal, periksa daftar siswa per kelas, ubah status yang tidak hadir (Izin/Sakit/Alpa), lalu klik Simpan Presensi. Menginput tanggal yang sama akan memperbarui catatan sebelumnya, bukan menggandakan."
+      ],
+      [
+        "Melihat rekap nilai siswa",
+        "Buka menu Laporan. Setiap siswa tampil dengan jumlah nilai, rata-rata, dan predikat (A ≥ 90, B ≥ 80, C ≥ 70, D < 70)."
+      ],
+      [
+        "Menambah siswa baru",
+        "Buka menu Siswa, klik Tambah Siswa, isi NIS, nama, kelas, dan kontak orang tua, lalu Simpan."
+      ]
+    ],
+    "limitations": "Predikat memakai ambang tetap A/B/C/D di atas dan dapat disesuaikan oleh pengembang. Aplikasi belum mencakup jadwal pelajaran, pembayaran SPP, dan rapor kurikulumMerdeka resmi."
+  },
+  "app": {
+    "name": "SekolahKu",
+    "tagline": "Administrasi akademik sekolah: siswa, guru, nilai, presensi",
+    "accent": "#1d5fb8",
+    "accent2": "#143f7d",
+    "roles": {
+      "admin": "Kepala Sekolah / Admin",
+      "guru": "Guru"
+    }
+  },
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin123",
+      "name": "Kepala Sekolah",
+      "role": "admin"
+    },
+    {
+      "username": "staff",
+      "password": "staff123",
+      "name": "Bu Ani Guru",
+      "role": "guru"
+    }
+  ],
+  "menu_extra": [
+    {
+      "key": "presensi",
+      "label": "Input Presensi",
+      "url": "?r=custom&c=presensi"
+    }
+  ],
+  "entities": {
+    "kelas": {
+      "label": "Kelas",
+      "singular": "Kelas",
+      "table": "kelas",
+      "desc": "Rombongan belajar beserta wali kelasnya.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "wali_kelas",
+        "ruang"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Kelas",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "wali_kelas",
+          "label": "Wali Kelas",
+          "type": "text"
+        },
+        {
+          "name": "ruang",
+          "label": "Ruang",
+          "type": "text"
+        }
+      ]
+    },
+    "guru": {
+      "label": "Guru",
+      "singular": "Guru",
+      "table": "guru",
+      "desc": "Tenaga pendidik beserta mata pelajaran ampuan.",
+      "search": [
+        "nama",
+        "mapel"
+      ],
+      "columns": [
+        "nama",
+        "mapel",
+        "telepon",
+        "status"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Guru",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "mapel",
+          "label": "Mata Pelajaran",
+          "type": "text"
+        },
+        {
+          "name": "telepon",
+          "label": "No. Telepon",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "options",
+          "options": [
+            [
+              "Aktif",
+              "Aktif"
+            ],
+            [
+              "Cuti",
+              "Cuti"
+            ],
+            [
+              "Pensiun",
+              "Pensiun"
+            ]
+          ],
+          "default": "Aktif",
+          "required": true
+        }
+      ]
+    },
+    "siswa": {
+      "label": "Siswa",
+      "singular": "Siswa",
+      "table": "siswa",
+      "desc": "Peserta didik beserta data kelas dan kontak orang tua.",
+      "search": [
+        "nama",
+        "nis"
+      ],
+      "columns": [
+        "nis",
+        "nama",
+        "kelas_id",
+        "orangtua",
+        "status"
+      ],
+      "fields": [
+        {
+          "name": "nis",
+          "label": "NIS",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "nama",
+          "label": "Nama Siswa",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "kelas_id",
+          "label": "Kelas",
+          "type": "ref",
+          "ref": "kelas",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "orangtua",
+          "label": "Nama Orang Tua",
+          "type": "text"
+        },
+        {
+          "name": "telepon_ortu",
+          "label": "Telepon Orang Tua",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "options",
+          "options": [
+            [
+              "Aktif",
+              "Aktif"
+            ],
+            [
+              "Lulus",
+              "Lulus"
+            ],
+            [
+              "Pindah",
+              "Pindah"
+            ]
+          ],
+          "default": "Aktif",
+          "required": true
+        }
+      ]
+    },
+    "nilai": {
+      "label": "Nilai",
+      "singular": "Nilai",
+      "table": "nilai",
+      "desc": "Nilai siswa per mata pelajaran dan semester.",
+      "search": [
+        "mapel"
+      ],
+      "columns": [
+        "siswa_id",
+        "mapel",
+        "nilai_angka",
+        "semester"
+      ],
+      "fields": [
+        {
+          "name": "siswa_id",
+          "label": "Siswa",
+          "type": "ref",
+          "ref": "siswa",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "mapel",
+          "label": "Mata Pelajaran",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "nilai_angka",
+          "label": "Nilai (0–100)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "semester",
+          "label": "Semester",
+          "type": "options",
+          "options": [
+            [
+              "Ganjil",
+              "Ganjil"
+            ],
+            [
+              "Genap",
+              "Genap"
+            ]
+          ],
+          "default": "Ganjil",
+          "required": true
+        }
+      ]
+    },
+    "presensi": {
+      "label": "Presensi",
+      "singular": "Presensi",
+      "table": "presensi",
+      "desc": "Catatan kehadiran harian siswa.",
+      "search": [
+        "status"
+      ],
+      "columns": [
+        "siswa_id",
+        "tanggal",
+        "status"
+      ],
+      "fields": [
+        {
+          "name": "siswa_id",
+          "label": "Siswa",
+          "type": "ref",
+          "ref": "siswa",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "tanggal",
+          "label": "Tanggal",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "status",
+          "label": "Status Kehadiran",
+          "type": "options",
+          "options": [
+            [
+              "Hadir",
+              "Hadir"
+            ],
+            [
+              "Izin",
+              "Izin"
+            ],
+            [
+              "Sakit",
+              "Sakit"
+            ],
+            [
+              "Alpa",
+              "Alpa"
+            ]
+          ],
+          "default": "Hadir",
+          "required": true
+        }
+      ]
+    }
+  },
+  "seed": {
+    "kelas": [
+      {
+        "nama": "1A",
+        "wali_kelas": "Bu Ani",
+        "ruang": "R-101"
+      },
+      {
+        "nama": "2B",
+        "wali_kelas": "Pak Rudi",
+        "ruang": "R-202"
+      },
+      {
+        "nama": "3A",
+        "wali_kelas": "Bu Sari",
+        "ruang": "R-105"
+      }
+    ],
+    "guru": [
+      {
+        "nama": "Bu Ani Rahmawati",
+        "mapel": "Bahasa Indonesia",
+        "telepon": "081200011122",
+        "status": "Aktif"
+      },
+      {
+        "nama": "Pak Rudi Hartono",
+        "mapel": "Matematika",
+        "telepon": "081233344455",
+        "status": "Aktif"
+      },
+      {
+        "nama": "Bu Sari Dewi",
+        "mapel": "IPA",
+        "telepon": "081266677788",
+        "status": "Aktif"
+      }
+    ],
+    "siswa": [
+      {
+        "nis": "1001",
+        "nama": "Andi Pratama",
+        "kelas_id": 1,
+        "orangtua": "Bapak Dedi",
+        "telepon_ortu": "081211100011",
+        "status": "Aktif"
+      },
+      {
+        "nis": "1002",
+        "nama": "Bunga Lestari",
+        "kelas_id": 1,
+        "orangtua": "Ibu Wati",
+        "telepon_ortu": "081211100022",
+        "status": "Aktif"
+      },
+      {
+        "nis": "1003",
+        "nama": "Citra Nusantara",
+        "kelas_id": 2,
+        "orangtua": "Bapak Joko",
+        "telepon_ortu": "081211100033",
+        "status": "Aktif"
+      },
+      {
+        "nis": "1004",
+        "nama": "Dimas Anggara",
+        "kelas_id": 2,
+        "orangtua": "Ibu Rina",
+        "telepon_ortu": "081211100044",
+        "status": "Aktif"
+      },
+      {
+        "nis": "1005",
+        "nama": "Eka Putri",
+        "kelas_id": 3,
+        "orangtua": "Bapak Bambang",
+        "telepon_ortu": "081211100055",
+        "status": "Aktif"
+      },
+      {
+        "nis": "1006",
+        "nama": "Fajar Ramadhan",
+        "kelas_id": 3,
+        "orangtua": "Ibu Susi",
+        "telepon_ortu": "081211100066",
+        "status": "Aktif"
+      }
+    ],
+    "nilai": [
+      {
+        "siswa_id": 1,
+        "mapel": "Matematika",
+        "nilai_angka": 85,
+        "semester": "Ganjil"
+      },
+      {
+        "siswa_id": 1,
+        "mapel": "Bahasa Indonesia",
+        "nilai_angka": 92,
+        "semester": "Ganjil"
+      },
+      {
+        "siswa_id": 2,
+        "mapel": "Matematika",
+        "nilai_angka": 78,
+        "semester": "Ganjil"
+      },
+      {
+        "siswa_id": 2,
+        "mapel": "Bahasa Indonesia",
+        "nilai_angka": 88,
+        "semester": "Ganjil"
+      },
+      {
+        "siswa_id": 3,
+        "mapel": "IPA",
+        "nilai_angka": 90,
+        "semester": "Ganjil"
+      },
+      {
+        "siswa_id": 4,
+        "mapel": "Matematika",
+        "nilai_angka": 65,
+        "semester": "Ganjil"
+      },
+      {
+        "siswa_id": 5,
+        "mapel": "Bahasa Indonesia",
+        "nilai_angka": 95,
+        "semester": "Ganjil"
+      },
+      {
+        "siswa_id": 6,
+        "mapel": "IPA",
+        "nilai_angka": 72,
+        "semester": "Ganjil"
+      }
+    ]
+  },
+  "test_config": {
+    "app_name": "SekolahKu",
+    "entity": {
+      "key": "siswa",
+      "text_field": "nama",
+      "create_fields": {
+        "nis": "9001",
+        "nama": "Siswa Uji",
+        "kelas_id": "1",
+        "orangtua": "Ortu Uji",
+        "telepon_ortu": "081200000000",
+        "status": "Aktif"
+      }
+    }
+  }
+}
